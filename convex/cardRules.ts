@@ -55,10 +55,10 @@ const clip = (s: string, n: number) => s.split(/\s+/).slice(0, n).join(" ");
 
 const STATS: Array<{ re: RegExp; unit: (text: string, m: RegExpMatchArray) => string; strip: boolean }> = [
   { re: /\b(\d{1,2}:\d{2}(?::\d{2})?)\b/, unit: (t) => (/half marathon/i.test(t) ? "half" : /marathon/i.test(t) ? "marathon" : /\b10k\b/i.test(t) ? "10K" : "time"), strip: true },
-  { re: /\b(\d+) minutes\b/i, unit: () => "min", strip: true },
-  { re: /\b(\d[\d,]*)[\s-]miles?(?: of)?\b/i, unit: () => "miles", strip: true },
-  { re: /\b(\d[\d,]*)\s?km\b/i, unit: () => "km", strip: true },
-  { re: /\b(\d+) (photos|tracks|books|prints)\b/i, unit: (_, m) => m[2].toLowerCase(), strip: true },
+  { re: /\b(\d+(?:\.\d+)?) minutes\b/i, unit: () => "min", strip: true },
+  { re: /\b(\d[\d,]*(?:\.\d+)?)[\s-]miles?(?: of)?\b/i, unit: () => "miles", strip: true },
+  { re: /\b(\d[\d,]*(?:\.\d+)?)\s?km\b/i, unit: () => "km", strip: true },
+  { re: /\b(\d[\d,]*) (photos|tracks|books|prints)\b/i, unit: (_, m) => m[2].toLowerCase(), strip: true },
   { re: /\b(5\.\d{1,2}[a-d]?|V\d{1,2})\b/, unit: () => "grade", strip: false },
 ];
 
@@ -113,7 +113,7 @@ export function ruleCard(u: CardInput): CardSpec {
       template: "trip",
       kicker: /visiting/i.test(text) ? "Visiting" : "Away",
       headline: place,
-      detail: [text.match(/\b\d+ (?:photos|posts|videos)\b/)?.[0], u.until ? `until ${cardDate(u.until)}` : null].filter(Boolean).join(", ") || clip(text, 10),
+      detail: [text.match(/\b\d[\d,]* (?:photos|posts|videos)\b/)?.[0], u.until ? `until ${cardDate(u.until)}` : null].filter(Boolean).join(", ") || clip(text, 10),
       dateRange: { start: u.at, end: u.until ?? undefined },
       hue: placeHue(place, hue),
       size: "wide",
